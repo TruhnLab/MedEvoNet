@@ -4,7 +4,7 @@ max_code_length: 20000
 
 llm:
   api_base: "https://api.truhn.ai"
-  primary_model: "gpt-5.1"
+  primary_model: "gpt-5"
   temperature: 0.7
 
 prompt:
@@ -61,7 +61,7 @@ evolution:
 
 evaluator:
   cascade_evaluation: false
-  timeout: 14400  # 4 h — compute-node training is ~5–8× slower than login; cluster evals finished just past 7200 s, so 14400 gives headroom
+  timeout: 14400  # 4 h 
   parallel_evaluations: 1
 
 features:

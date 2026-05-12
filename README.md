@@ -11,6 +11,15 @@ this track: starting from a 3-layer CNN baseline (1.70M params, 0.873 mean
 test AUC), evolution discovered a 115k-parameter architecture with 0.898
 mean test AUC (paired-bootstrap p=0.019).
 
+While this repository targets MedMNIST classification, the underlying
+principle is general-purpose: any optimization problem for which a scalar
+evaluation function can be defined over a candidate program is amenable to
+the same LLM-guided evolutionary loop. Swapping `train.py` for a different
+evaluator (and adjusting `seed_program.py` / the system prompt accordingly)
+is sufficient to retarget the pipeline to other architecture searches,
+algorithmic tasks, or any code-level optimization with a measurable
+objective.
+
 ---
 
 ## Repository layout
