@@ -1,6 +1,6 @@
-# MedEvoNet — minimal MedMNIST example
+# MedEvoNet 
 
-LLM-guided neural-architecture evolution for 2D medical-image classification.
+LLM-guided neural-architecture evolution for medical-image classification.
 This repository is a self-contained working example of MedEvoNet's MedMNIST
 track: an LLM proposes mutations to a Python file that defines a PyTorch
 model, every candidate is trained on five MedMNIST datasets, and the search
