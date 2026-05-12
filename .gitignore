@@ -1,0 +1,32 @@
+# Secrets — never commit
+.env
+.env.local
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual envs
+.venv/
+venv/
+env/
+.uv/
+
+# Run outputs (large and reproducible)
+runs/
+metrics_log/
+figures/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Crash dumps
+core.*

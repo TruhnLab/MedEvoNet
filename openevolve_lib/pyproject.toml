@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openevolve"
+version = "0.2.23+medevonet"
+description = "OpenEvolve (codelion/openevolve) with MedEvoNet patches (modified controller, database, process_parallel)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+  "openai>=1.0.0",
+  "pyyaml>=6.0",
+  "numpy>=1.24",
+  "tqdm>=4.65",
+]
+
+[tool.setuptools.packages.find]
+include = ["openevolve*"]
+
+[tool.setuptools.package-data]
+openevolve = ["prompts/**/*.yaml", "prompts/**/*.txt"]

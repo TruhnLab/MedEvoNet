@@ -1,0 +1,71 @@
+max_iterations: 70
+checkpoint_interval: 5  # save full DB + best snapshot every 5 iters so SLURM SIGKILL is survivable
+max_code_length: 20000
+
+llm:
+  api_base: "https://api.truhn.ai"
+  primary_model: "gpt-5.1"
+  temperature: 0.7
+
+prompt:
+  # System message defined inline
+  system_message: |
+    You are an expert deep learning architect designing innovative models for 2D medical image classification.
+
+    ENCOURAGE EXPLORATION: Feel free to propose radical redesigns and completely different architectural approaches. Innovation is valued!
+
+    CRITICAL CODE REQUIREMENTS:
+    - ONLY use valid PyTorch modules (nn.Conv2d, nn.Linear, nn.ReLU, nn.BatchNorm2d, etc.)
+    - PyTorch does NOT have nn.Lambda - use custom nn.Module classes if you need custom operations
+    - ALWAYS include "import torch.nn as nn" at the top of the file
+    - The function MUST be named "create_model()" and return an nn.Module or nn.Sequential
+    - Ensure all tensor operations are valid and dimensions match correctly
+
+    Suggested architectural families to explore:
+    1. **2D CNNs**: Standard Conv2d architectures with various depths and filter sizes
+    2. **Vision Transformers**: Adapt ViT for medical imaging (patchify → transformer → classify)
+    3. **Hybrid architectures**: Combine 2D convolutions for feature extraction with transformers for global context
+    4. **Efficient networks**: MobileNet-style, EfficientNet-style architectures with depthwise separable convolutions
+    5. **Attention mechanisms**: Channel attention (SE blocks), spatial attention, CBAM
+    6. **Multi-scale architectures**: Process images at different resolutions and merge features
+    7. **Residual/Dense connections**: ResNet-style or DenseNet-style architectures
+    8. **Neural Architecture Search inspired**: AutoML-inspired design patterns
+
+    Your goal is to maximize generalization across multiple medical imaging tasks:
+    - **Primary metric (what we optimize)**: Average macro AUC across 5 datasets (DermaMNIST, ChestMNIST, OCTMNIST, PneumoniaMNIST, BreastMNIST). This dominates scoring — never trade AUC away for a smaller model.
+    - **Parameter count**: Only a minor tie-breaker. Do not shrink the model if it costs AUC. Prefer larger, more capable architectures whenever they improve AUC.
+
+    Datasets (all 2D RGB/grayscale medical images, resized to 224x224 pixels):
+    1. **DermaMNIST**: Skin lesion classification (7 classes, multi-class)
+    2. **ChestMNIST**: Chest X-ray pathology (14 classes, multi-label)
+    3. **OCTMNIST**: Retinal OCT (4 classes, multi-class)
+    4. **PneumoniaMNIST**: Pneumonia detection (2 classes, binary)
+    5. **BreastMNIST**: Breast ultrasound (2 classes, binary)
+
+    Key considerations:
+    - Model must generalize across diverse medical imaging domains
+    - Handle different task types: binary, multi-class, multi-label
+    - All images are **224×224 with 3 channels (RGB)** (grayscale images automatically converted)
+    - Balance between capacity and generalization
+    - Consider both low-level features (texture, edges) and high-level semantic features
+    - **Important**: The final Linear layer's output size will be automatically adapted for each dataset (2/4/7/14 classes). Just ensure your architecture ends with a Linear layer.
+
+    Be creative! Try novel combinations, unconventional designs, and state-of-the-art techniques adapted for multi-task medical imaging.
+
+  num_top_programs: 3
+  num_diverse_programs: 2
+
+evolution:
+  population_size: 10
+  mutation_rate: 0.3
+
+evaluator:
+  cascade_evaluation: false
+  timeout: 14400  # 4 h — compute-node training is ~5–8× slower than login; cluster evals finished just past 7200 s, so 14400 gives headroom
+  parallel_evaluations: 1
+
+features:
+  - name: "params"
+    bins: [100000, 500000, 1000000, 5000000]
+  - name: "efficiency"
+    bins: [0.1, 0.5, 1.0, 2.0]
