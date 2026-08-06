@@ -1,15 +1,22 @@
 # MedEvoNet 
 
 LLM-guided neural-architecture evolution for medical-image classification.
-This repository is a self-contained working example of MedEvoNet's MedMNIST
-track: an LLM proposes mutations to a Python file that defines a PyTorch
-model, every candidate is trained on five MedMNIST datasets, and the search
-keeps the architectures with the highest mean validation AUC.
+An LLM proposes mutations to a Python file that defines a PyTorch model, every
+candidate is trained and scored, and the search keeps the architectures with
+the highest mean validation AUC. This repository provides two self-contained
+tracks:
 
-The companion paper describes the method and reports the headline result on
-this track: starting from a 3-layer CNN baseline (1.70M params, 0.873 mean
-test AUC), evolution discovered a 115k-parameter architecture with 0.898
-mean test AUC (paired-bootstrap p=0.019).
+- **MedMNIST** (top-level files) — evolve a CNN from scratch across five
+  MedMNIST datasets.
+- **Histopathology** ([`histo/`](histo)) — evolve a multiple-instance-learning
+  aggregator on frozen UNI whole-slide embeddings across TCGA-BRCA,
+  TCGA-NSCLC and CPTAC-NSCLC. See [`histo/DATA.md`](histo/DATA.md) to obtain
+  the data.
+
+The companion paper reports, for the MedMNIST track, a 3-layer CNN baseline
+(1.70M params, 0.884 mean test AUC) evolving into a 341k-parameter
+architecture at 0.904 mean test AUC (paired-bootstrap p=0.012); and, for the
+histopathology track, a mean test AUC of 0.955 across the three cohorts.
 
 While this repository targets MedMNIST classification, the underlying
 principle is general-purpose: any optimization problem for which a scalar
@@ -39,6 +46,13 @@ MedEvoNet/
 ├── run_evolution.py        # entry point — `python run_evolution.py`
 ├── run_utils.py            # run-directory bookkeeping + artifacts env var
 ├── metrics_utils.py        # bootstrap AUC + per-iteration artifact persistence
+├── histo/                  # histopathology track (MIL on frozen UNI features)
+│   ├── DATA.md             # ← download WSIs + extract UNI features (start here)
+│   ├── run_evolution.py    # `cd histo && python run_evolution.py meanpool|vanilla`
+│   ├── seeds/              # vanilla_attention.py, mean_pooling.py
+│   ├── dataloader.py       # configurable feature/label paths
+│   ├── train.py, evaluator.py, config.yaml
+│   └── labels/             # bundled train/val/test folds (case,slide,label,fold)
 └── openevolve_lib/         # vendored OpenEvolve (Apache-2.0) with MedEvoNet patches
     ├── pyproject.toml
     └── openevolve/         # ← imported as `openevolve` from your scripts
@@ -118,6 +132,26 @@ uv run python train.py seed_program.py 10
 
 The OpenEvolve loop calls `evaluator.evaluate(program_path)`, which is a
 1-line wrapper around the same function.
+
+## Histopathology track
+
+The [`histo/`](histo) directory evolves the MIL aggregator on **frozen UNI
+patch embeddings**, reusing the same evolution loop, provider selection and
+artifact format as the MedMNIST track. Because whole-slide images are large,
+features are pre-extracted, so start with **[`histo/DATA.md`](histo/DATA.md)**
+— it walks through downloading the TCGA/CPTAC slides and extracting UNI
+features. Then:
+
+```bash
+export MEDEVONET_HISTO_FEATURES=/path/to/features   # see histo/DATA.md
+cd histo
+python run_evolution.py meanpool    # mean-pooling seed (shared baseline)
+python run_evolution.py vanilla     # vanilla self-attention seed
+```
+
+The bundled `histo/labels/*.csv` fix the exact train/validation/test folds
+(794/95/234 for TCGA-BRCA, 739/156/157 for TCGA-NSCLC, 1505/316/325 for
+CPTAC-NSCLC), so the split is reproducible even from a partial download.
 
 ## Installation without `uv`
 

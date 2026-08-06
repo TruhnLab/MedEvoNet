@@ -23,6 +23,17 @@ runs/
 metrics_log/
 figures/
 
+# Pre-extracted UNI features for the histopathology track (large; see histo/DATA.md)
+histo/features/
+features/
+
+# autoresearch (greedy-agentic baseline) run state
+.ar_git/
+slurm_logs/
+autoresearch/**/results.tsv
+autoresearch/**/*.log
+autoresearch/**/.current_run
+
 # Editor / OS
 .idea/
 .vscode/
